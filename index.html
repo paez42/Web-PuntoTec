@@ -42,6 +42,7 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 @supports (animation-timeline:view()){.pt-reveal{animation:ptUp linear both;animation-timeline:view();animation-range:entry 0% entry 70%}.pt-tilt{animation:ptTilt linear both;animation-timeline:view();animation-range:entry 0% cover 40%}}
 @media (prefers-reduced-motion:reduce){*{animation:none !important}}
 *{box-sizing:border-box}
+.pt-skip{position:absolute;left:-9999px;top:8px;z-index:30;background:#b6f24a;color:#07090d;padding:10px 16px;border-radius:8px;font-weight:600}.pt-skip:focus{left:8px}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 section{scroll-margin-top:84px}
 .pt-logo{display:inline-flex;align-items:center;gap:10px}
@@ -64,6 +65,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 </style>
 </head>
 <body>
+<a href="#contenido" class="pt-skip">Saltar al contenido</a>
 <div style="min-height: 100vh; background: #07090d; color: #e8edf3; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.55">
 
 <header style="position: sticky; top: 0; z-index: 5; background: rgba(7,9,13,0.88); backdrop-filter: blur(10px); border-bottom: 1px solid #161c25">
@@ -84,6 +86,7 @@ Acceso clientes</a>
 </nav>
 </div>
 </header>
+<main id="contenido">
 
 <section id="inicio" class="pt-grid" style="position: relative; overflow: hidden; border-bottom: 1px solid #161c25">
 <div aria-hidden="true" style="position: absolute; width: 900px; height: 900px; right: -260px; top: -260px; border-radius: 50%; background: radial-gradient(circle, rgba(56,189,248,0.16), transparent 62%)"></div>
@@ -432,11 +435,12 @@ Acceso clientes</a>
 </div>
 </section>
 
+</main>
 <footer style="border-top: 1px solid #161c25; background: #0a0d12">
 <div style="max-width: 1240px; margin: 0 auto; padding: 36px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; font-size: 14px; color: #8b96a5">
 <span class="pt-logo"><img src="img/icono.svg" alt="" width="34" height="34"><span class="pt-logo-txt">Punto<span class="pt-grad">Tec</span></span></span>
 <span>© 2026 Punto Tec · Automatizaciones para empresas · Bell Ville, Córdoba</span>
-<div style="display: flex; gap: 20px"><a href="#servicios" style="color: #aab4c0">Servicios</a><a href="#contacto" style="color: #aab4c0">Contacto</a><a href="https://www.instagram.com/puntotecbv/" target="_blank" rel="noopener" style="color: #aab4c0">Instagram</a><a href="acceso.html">Acceso clientes</a></div>
+<div style="display: flex; gap: 20px"><a href="#servicios" style="color: #aab4c0">Servicios</a><a href="#contacto" style="color: #aab4c0">Contacto</a><a href="acceso.html" style="color: #aab4c0">Ingreso de clientes</a><a href="https://www.instagram.com/puntotecbv/" target="_blank" rel="noopener" style="color: #aab4c0">Instagram</a><a href="acceso.html">Acceso clientes</a></div>
 </div>
 </footer>
 
