@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Punto Tec">
+  <defs>
+    <linearGradient id="pt" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="58" y2="58">
+      <stop offset="0" stop-color="#a3e635"/>
+      <stop offset="0.55" stop-color="#3fbf9f"/>
+      <stop offset="1" stop-color="#1976d2"/>
+    </linearGradient>
+  </defs>
+  <!-- anillo -->
+  <circle cx="32" cy="32" r="24.2" fill="none" stroke="url(#pt)" stroke-width="11.6"/>
+  <!-- punto central -->
+  <circle cx="32" cy="31" r="8.8" fill="url(#pt)"/>
+  <!-- muesca: sale del anillo hacia el punto -->
+  <path d="M28.6 44.2 H35.4 L36.6 51 H27.4 Z" fill="url(#pt)"/>
+</svg>
