@@ -53,11 +53,11 @@ a:focus-visible{outline:2px solid #b6f24a;outline-offset:2px}
 <main class="main">
 <div class="lista">
 <h1 style="font-size:32px;color:#fff">Acceso de clientes</h1>
-<a class="card" href="https://crm-estudio-contable.onrender.com/login">
+<form class="card" id="f-contable" action="https://crm-estudio-contable.onrender.com/login" method="get">
 <div class="fila"><h3 style="font-size:22px;color:#fff">CRM Contadores</h3><span class="tag" style="background:#1a2412;color:#c8f56f">Disponible</span></div>
-<p>Para estudios contables: clientes, vencimientos, claves y avisos.</p>
-<span style="font-weight:600;color:#b6f24a">Entrar →</span>
-</a>
+<p>Para estudios contables: clientes, vencimientos, comprobantes, Libro IVA, honorarios, tareas, documentos, bancos, sueldos y reportes.</p>
+<span style="font-weight:600;color:#b6f24a"><button type="submit" style="all:unset;cursor:pointer;font-weight:600;color:#b6f24a">Entrar →</button></span>
+</form>
 <div class="card off">
 <div class="fila"><h3 style="font-size:22px;color:#fff">CRM Comercio</h3><span class="tag" style="background:#0f2030;color:#8fd6fb">Muy pronto</span></div>
 <p>Ventas, stock, clientes y cobros en un solo lugar.</p>
@@ -66,5 +66,17 @@ a:focus-visible{outline:2px solid #b6f24a;outline-offset:2px}
 </div>
 </main>
 </div>
+<script>
+/* Punto de integración del ingreso único (ver docs/ingreso-unico.md).
+   Mientras PORTAL_URL esté vacío, "Entrar" va directo al login de cada CRM.
+   Cuando exista el portal, poné acá su dirección (sin secretos): el portal valida al
+   cliente, firma el token en su servidor y redirige a <crm>/acceso-portal?t=<token>. */
+var PORTAL_URL = "";
+document.getElementById("f-contable").addEventListener("submit", function (e) {
+  if (!PORTAL_URL) return;
+  e.preventDefault();
+  location.href = PORTAL_URL + "/ingresar?crm=contable";
+});
+</script>
 </body>
 </html>
