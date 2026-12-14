@@ -3,7 +3,7 @@
 Archivos estáticos (HTML, CSS y JS sin compilar). No depende del CRM: se publica aparte.
 
 - `index.html`: la web pública (servicios, bot, calculadora, rubros, contacto).
-- `acceso.html`: acceso de clientes; lleva a cada CRM. Cuando haya portal con login único, se reemplaza.
+- `acceso.html`: acceso de clientes; lleva a cada CRM. Deja listo el ingreso único: ver `docs/ingreso-unico.md`.
 - `img/icono.svg`: logo Punto Tec (círculo con muesca). `icono-180.png` e `icono-512.png` para celulares y redes.
 - El formulario de contacto no necesita servidor: arma el mensaje y abre WhatsApp al 353 732-5637.
 
