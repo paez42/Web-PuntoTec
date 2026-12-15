@@ -25,6 +25,29 @@ Supabase del CRM contable → **Table Editor**:
   (el código) y `empresa` (texto que ve debajo, ej. "Estudio García"). Para dar de baja, poné
   `activo` en `false`: deja de verlo al instante.
 
+## Panel de administrador (`/admin`)
+
+Un administrador ve **todos** los sistemas en su panel (puede entrar a cualquiera) y además el
+botón **Administrar**, donde puede:
+
+- Crear cuentas: le llega un mail con un link para elegir su contraseña.
+- Dar o quitar sistemas con un tilde (quitar no borra: deja el contrato inactivo).
+- Hacer o sacar administradores, desactivar o reactivar cuentas (con confirmación).
+- Ver el **Registro de cambios** (quién hizo qué y cuándo; lo anota la base sola).
+
+Los permisos los controla la base (migración `0014` del CRM contable), no el portal: un cliente
+común no puede leer ni cambiar nada de esto aunque escriba la dirección a mano.
+
+**Primer administrador:** Supabase → Table Editor → `portal_admins` → Insert row → tu email
+(en minúsculas). Desde ahí, los demás admins se crean desde el panel.
+
+**Mails:** los manda Supabase. Con el correo incluido de Supabase gratis el límite es bajo
+(pocos mails por hora). Si hace falta mandar muchas invitaciones, se configura un SMTP propio en
+Supabase → Authentication → Emails.
+
+**Ingreso a cada CRM:** el portal deja pasar al admin, pero cada CRM igual pide que su email sea
+del equipo de algún estudio ahí adentro.
+
 ## Publicarlo en Render (gratis)
 
 1. Render → **New → Web Service** → este repo.
@@ -46,8 +69,8 @@ Para generar la clave: Render → Environment → **Generate** (o `python -c "im
 
 4. En el CRM contable (Render → Environment): `PORTAL_SSO_SECRETO` = el mismo valor que
    `SSO_CONTABLE`, y `PORTAL_URL` = la dirección del portal.
-5. Para el botón de Google: Supabase → Authentication → URL Configuration → **Redirect URLs** →
-   agregar `<URL_PUBLICA>/auth/callback`.
+5. Para Google, las invitaciones y "olvidé mi contraseña": Supabase → Authentication → URL
+   Configuration → **Redirect URLs** → agregar `<URL_PUBLICA>/auth/callback`.
 6. En `acceso.html` (raíz del repo) completar `PORTAL_URL`: desde ese momento "Acceso clientes"
    lleva directo al login único.
 

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Elegí tu contraseña · Punto Tec{% endblock %}
+{% block cuerpo %}
+<main class="centro">
+<form class="caja" method="post" action="/elegir-clave">
+  <span class="logo"><img src="/static/icono.svg" alt="Punto Tec"><span>Punto<span class="grad">Tec</span></span></span>
+  <h1>Elegí tu contraseña</h1>
+  <p>Con ella vas a entrar a todos tus sistemas de Punto Tec.</p>
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <label for="password">Contraseña nueva (mínimo 8 caracteres)</label>
+  <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required autofocus>
+  <label for="repetir">Repetila</label>
+  <input id="repetir" name="repetir" type="password" autocomplete="new-password" minlength="8" required>
+  <button class="btn" type="submit">Guardar</button>
+  <a class="btn sec" href="/mis-sistemas">Ahora no</a>
+</form>
+</main>
+{% endblock %}

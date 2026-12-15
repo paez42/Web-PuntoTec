@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block titulo %}Administrador · Punto Tec{% endblock %}
+{% macro sistemas_form(tiene) %}
+  {% for s in sistemas %}
+  <label class="sel"><input type="checkbox" name="sis_{{ s.codigo }}" value="1" {% if s.codigo in tiene %}checked{% endif %}>
+    <b>{{ s.nombre }}{% if not s.activo %} (dado de baja){% endif %}</b>
+    <input type="text" name="emp_{{ s.codigo }}" placeholder="Estudio o empresa" value="{{ tiene.get(s.codigo, '') }}" aria-label="Estudio o empresa en {{ s.nombre }}"></label>
+  {% endfor %}
+{% endmacro %}
+{% block cuerpo %}
+<main class="panel adm">
+  <div class="cab">
+    <span class="logo"><img src="/static/icono.svg" alt=""><span>Punto<span class="grad">Tec</span></span></span>
+    <div class="usuario"><span>{{ yo }} · administrador</span><a class="mini" href="/mis-sistemas">← Mis sistemas</a></div>
+  </div>
+  <h1>Panel de administrador</h1>
+  <nav class="tabs"><a href="/admin" class="{{ 'on' if tab != 'registro' }}">Cuentas ({{ total }})</a><a href="/admin?tab=registro" class="{{ 'on' if tab == 'registro' }}">Registro de cambios</a></nav>
+  {% if ok %}<div class="ok" role="status">{{ ok }}</div>{% endif %}
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+
+  {% if tab == 'registro' %}
+  <ul class="log">
+    {% for r in registro %}<li><time>{{ r.hora }}</time><span><b style="color:#fff">{{ r.quien }}</b> · {{ r.accion }}</span></li>
+    {% else %}<li>Todavía no hay cambios.</li>{% endfor %}
+  </ul>
+  {% else %}
+
+  {% if nueva %}
+  <form class="ficha" method="post" action="/admin/cuentas">
+    <h2>Nueva cuenta</h2>
+    <p style="color:var(--sub);margin:0 0 8px">Le llega un mail para que elija su contraseña. Nadie ve ni escribe su clave.</p>
+    <div class="fila2"><div><label for="n-nom">Nombre</label><input id="n-nom" name="nombre" required></div>
+      <div><label for="n-em">Email</label><input id="n-em" name="email" type="email" required></div></div>
+    <label style="margin-top:16px">Sistemas que puede usar</label>
+    {{ sistemas_form({}) }}
+    <label class="sel"><input type="checkbox" name="admin" value="1"><span>También es administrador (puede entrar a este panel)</span></label>
+    <div class="acc"><button class="btn" type="submit">Crear y mandar invitación</button><a class="btn sec" href="/admin">Cancelar</a></div>
+  </form>
+  {% elif editando %}
+  <div class="ficha">
+    <form method="post" action="/admin/cuentas/{{ editando.email | urlencode }}">
+      <h2>{{ editando.nombre or editando.email }}</h2>
+      <p style="color:var(--sub);margin:0 0 8px">{{ editando.email }} · {{ 'Activa' if editando.activa else 'Desactivada' }}</p>
+      <label for="e-nom">Nombre</label><input id="e-nom" name="nombre" value="{{ editando.nombre }}">
+      <label style="margin-top:16px">Sistemas que puede usar</label>
+      {{ sistemas_form(editando.sistemas) }}
+      {% if editando.email != yo %}
+      <label class="sel"><input type="checkbox" name="admin" value="1" {% if editando.admin %}checked{% endif %}><span>Es administrador (puede entrar a este panel)</span></label>
+      {% endif %}
+      <div class="acc"><button class="btn" type="submit">Guardar cambios</button><a class="btn sec" href="/admin">Cerrar</a></div>
+    </form>
+    <div class="acc">
+      <form method="post" action="/admin/cuentas/{{ editando.email | urlencode }}/invitar"><button class="btn sec" type="submit">Reenviar invitación</button></form>
+    </div>
+    {% if editando.email != yo %}
+    <form class="zona" method="post" action="/admin/cuentas/{{ editando.email | urlencode }}/estado">
+      {% if editando.activa %}
+      <label class="sel"><input type="checkbox" name="confirmo" value="si" required><span>Confirmo: {{ editando.nombre or editando.email }} no va a poder entrar a ningún sistema. No se borra nada y se puede reactivar.</span></label>
+      <div class="acc"><button class="btn sec peligro" type="submit">Desactivar cuenta</button></div>
+      {% else %}
+      <input type="hidden" name="activa" value="1"><div class="acc"><button class="btn sec" type="submit">Reactivar cuenta</button></div>
+      {% endif %}
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <form class="herr" method="get" action="/admin">
+    <input name="q" value="{{ q }}" placeholder="Buscar por nombre o email" aria-label="Buscar cuenta">
+    <button class="btn sec" type="submit" style="width:auto;margin:0;padding:0 18px">Buscar</button>
+    <a class="btn" href="/admin?nueva=1">+ Nueva cuenta</a>
+  </form>
+  <table class="tabla">
+    <thead><tr><th>Cuenta</th><th>Sistemas</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for c in cuentas %}
+    <tr><td><b style="color:#fff">{{ c.nombre or c.email }}</b>{% if c.admin %} <span class="chip adm">Admin</span>{% endif %}<small>{{ c.email }}</small></td>
+      <td>{% for codigo, emp in c.sistemas.items() %}<span class="chip" title="{{ emp }}">{{ (sistemas | selectattr('codigo', 'equalto', codigo) | map(attribute='nombre') | first) or codigo }}</span>{% else %}<small>Sin sistemas</small>{% endfor %}</td>
+      <td>{% if c.activa %}<span class="si">Activa</span>{% else %}<span class="no">Desactivada</span>{% endif %}</td>
+      <td><a class="mini" href="/admin?editar={{ c.email | urlencode }}">Editar</a></td></tr>
+    {% else %}
+    <tr><td colspan="4">No hay cuentas{% if q %} con "{{ q }}"{% endif %}.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</main>
+{% endblock %}

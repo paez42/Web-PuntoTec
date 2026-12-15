@@ -6,12 +6,14 @@
   <h1>Entrá a tus sistemas</h1>
   <p>Un solo usuario para todo lo que tenés con Punto Tec.</p>
   {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  {% if aviso %}<div class="aviso" role="status">{{ aviso }}</div>{% endif %}
   <label for="email">Email</label>
   <input id="email" name="email" type="email" autocomplete="email" required value="{{ email }}" autofocus>
   <label for="password">Contraseña</label>
   <input id="password" name="password" type="password" autocomplete="current-password" required>
   <button class="btn" type="submit">Entrar</button>
   {% if url_google %}<a class="btn sec" href="{{ url_google }}">Entrar con Google</a>{% endif %}
+  <button class="btn sec" type="submit" formaction="/recuperar" formnovalidate>Olvidé mi contraseña</button>
   <p class="ayuda">¿Problemas para entrar? Escribinos por <a href="https://wa.me/5493537325637?text=Hola%2C%20no%20puedo%20entrar%20al%20portal" target="_blank" rel="noopener">WhatsApp al 353 732-5637</a>.</p>
 </form>
 </main>
