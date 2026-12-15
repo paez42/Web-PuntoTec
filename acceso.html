@@ -67,16 +67,12 @@ a:focus-visible{outline:2px solid #b6f24a;outline-offset:2px}
 </main>
 </div>
 <script>
-/* Punto de integración del ingreso único (ver docs/ingreso-unico.md).
-   Mientras PORTAL_URL esté vacío, "Entrar" va directo al login de cada CRM.
-   Cuando exista el portal, poné acá su dirección (sin secretos): el portal valida al
-   cliente, firma el token en su servidor y redirige a <crm>/acceso-portal?t=<token>. */
+/* Ingreso único (ver portal/README.md). Cuando el portal esté publicado, poné acá su
+   dirección (sin barra al final). Con eso, "Acceso clientes" lleva directo al login único
+   y el cliente ya no elige sistema: ve solo los que contrató. Mientras esté vacío, esta
+   página sigue mostrando el link a cada CRM. */
 var PORTAL_URL = "";
-document.getElementById("f-contable").addEventListener("submit", function (e) {
-  if (!PORTAL_URL) return;
-  e.preventDefault();
-  location.href = PORTAL_URL + "/ingresar?crm=contable";
-});
+if (PORTAL_URL) location.replace(PORTAL_URL + "/");
 </script>
 </body>
 </html>

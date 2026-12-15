@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block titulo %}Punto Tec · Clientes{% endblock %}</title>
+<meta name="theme-color" content="#0a0d12">
+<link rel="icon" href="/static/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0d12;--pan:#10151c;--lin:#2c3644;--ink:#e8edf3;--sub:#aab4c0;--lima:#b6f24a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(900px 400px at 80% 0%,#12301f55,transparent);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;margin:0;color:#fff}
+a{color:var(--lima)}
+button,input{font:inherit}
+.grad{background:linear-gradient(90deg,#b6f24a,#3fd0b6 55%,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-flex;align-items:center;gap:10px;font:700 24px/1 'Space Grotesk',Inter,sans-serif;color:#fff;text-decoration:none}
+.logo img{width:36px;height:36px}
+.centro{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+.caja{width:100%;max-width:440px;background:var(--pan);border:1px solid var(--lin);border-radius:20px;padding:32px}
+.caja h1{font-size:30px;margin:18px 0 6px}
+.caja p{color:var(--sub);margin:0 0 20px}
+label{display:block;font-size:14px;color:var(--sub);margin:14px 0 6px}
+input{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--lin);background:#0b1016;color:#fff;font-size:16px}
+input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--lima);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--lima);color:#10150a;font-weight:600;cursor:pointer;margin-top:20px;text-decoration:none}
+.btn.sec{background:transparent;border:1px solid var(--lin);color:#fff;margin-top:10px}
+.error{background:#3a1414;border:1px solid #6b2525;color:#ffd0c8;border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.aviso{background:#10263a;border:1px solid #1f4c6e;color:#cfeaff;border-radius:12px;padding:10px 14px;margin-bottom:20px}
+.ayuda{font-size:14px;color:#8b96a5;margin-top:20px}
+.panel{width:100%;max-width:980px;margin:0 auto;padding:32px 16px 64px}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:36px}
+.usuario{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--sub);font-size:15px}
+.salir{background:transparent;border:1px solid var(--lin);color:#fff;border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer}
+.panel h1{font-size:40px;line-height:1.05}
+.panel>p{color:var(--sub);margin:8px 0 24px}
+.grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.grilla form{display:flex}
+.sis{width:100%;background:var(--pan);border:1px solid var(--lin);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:10px;text-align:left;color:var(--ink);cursor:pointer;transition:border-color .2s,transform .2s}
+.sis:hover{border-color:var(--lima);transform:translateY(-2px)}
+.sis h3{font-size:22px}
+.sis span{color:var(--sub);font-size:15px}
+.sis .det{font-size:14px;color:#8b96a5}
+.sis .ir{margin-top:auto;font-weight:600;color:var(--lima)}
+.vacio{background:var(--pan);border:1px dashed var(--lin);border-radius:18px;padding:24px;color:var(--sub)}
+@media(max-width:600px){.panel h1{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+{% block cuerpo %}{% endblock %}
+</body>
+</html>

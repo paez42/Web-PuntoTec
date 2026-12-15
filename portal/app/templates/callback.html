@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<main class="centro"><div class="caja"><h1>Entrando…</h1><p>Un segundo.</p>
+<form id="f" method="post" action="/auth/sesion">
+  <input type="hidden" name="access_token" id="at"><input type="hidden" name="refresh_token" id="rt">
+</form></div></main>
+<script>
+  var p = new URLSearchParams(location.hash.slice(1));
+  if (p.get("access_token")) {
+    document.getElementById("at").value = p.get("access_token");
+    document.getElementById("rt").value = p.get("refresh_token") || "";
+    history.replaceState(null, "", location.pathname);
+    document.getElementById("f").submit();
+  } else { location.href = "/"; }
+</script>
+{% endblock %}
