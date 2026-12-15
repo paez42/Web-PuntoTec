@@ -154,7 +154,7 @@ async def crear_cuenta(request: Request):
         if form.get("admin") == "1":
             await _poner_admin(at, email, True)
         _, yo = datos_token(at)
-        if await supabase.mandar_link(email):
+        if await supabase.mandar_link(email, nombre):
             await supabase.rest("POST", "portal_registro", at,
                                 json={"quien": yo, "accion": f"Le mandó la invitación por mail a {email}"})
             return _ir(f"Cuenta creada. Le mandamos a {email} un mail para que elija su contraseña.")

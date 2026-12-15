@@ -85,7 +85,7 @@ def base(monkeypatch):
         return [dict(c, portal_sistemas=next(s for s in b.t["portal_sistemas"] if s["codigo"] == c["sistema"]))
                 for c in b.t["portal_contratos"] if c["activo"] and c["email"] == email]
 
-    async def mandar_link(email):
+    async def mandar_link(email, nombre=""):
         b.mails.append(email)
         return True
 

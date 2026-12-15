@@ -81,7 +81,7 @@ def datos_token(access_token: str) -> tuple[str, str]:
         return "", ""
     meta = datos.get("user_metadata") or {}
     email = (datos.get("email") or "").lower()
-    return (meta.get("full_name") or meta.get("name") or email.split("@")[0]), email
+    return (meta.get("full_name") or meta.get("name") or "").strip(), email
 
 
 async def con_sesion(request: Request, accion):
@@ -199,8 +199,15 @@ async def mis_sistemas(request: Request, aviso: str = ""):
     if lista is None:
         return al_login()
     nombre, email = datos_token(at)
+    if not nombre:                      # si no lo eligió todavía, el que cargó el admin al crear la cuenta
+        try:
+            fila = await supabase.rest("GET", "portal_cuentas", at, params={"email": f"eq.{email}", "select": "nombre"})
+            nombre = (fila[0]["nombre"] if fila else "").strip()
+        except (supabase.Rechazado, supabase.SinSesion):
+            nombre = ""
     resp = plantillas.TemplateResponse(request, "sistemas.html", {
-        "contratos": lista, "nombre": nombre, "email": email, "aviso": AVISOS.get(aviso, ""),
+        "contratos": lista, "nombre": nombre.split(" ")[0] if nombre else "", "pedir_nombre": not nombre,
+        "email": email, "aviso": AVISOS.get(aviso, ""),
         "es_admin": any(c["id"].startswith("admin-") for c in lista) or await supabase.es_admin(at),
     })
     if nuevos:
@@ -236,6 +243,25 @@ async def entrar(request: Request, contrato_id: str):
     return resp
 
 
+@app.post("/mi-nombre")
+async def mi_nombre(request: Request, nombre: str = Form("")):
+    """La persona elige cómo saludarla. Se guarda en su cuenta de Supabase (no hace falta tabla)."""
+    sesion = leer_cookie(request)
+    if not sesion:
+        return al_login()
+    nombre = " ".join(nombre.split())[:60]
+    if not nombre:
+        return RedirectResponse("/mis-sistemas", status_code=303)
+    if not await supabase.guardar_nombre(sesion["at"], nombre):
+        return RedirectResponse("/mis-sistemas", status_code=303)
+    resp = RedirectResponse("/mis-sistemas", status_code=303)
+    # El token nuevo ya trae el nombre.
+    nuevos = await supabase.refrescar(sesion.get("rt", ""))
+    if nuevos:
+        poner_cookie(resp, nuevos)
+    return resp
+
+
 @app.get("/elegir-clave", response_class=HTMLResponse)
 async def elegir_clave(request: Request):
     if not leer_cookie(request):
@@ -262,6 +288,12 @@ async def guardar_clave(request: Request, password: str = Form(""), repetir: str
 
 @app.post("/salir")
 async def salir():
+    return al_login()
+
+
+@app.get("/salir")
+async def salir_desde_sistema():
+    """Cada CRM manda acá al tocar "Salir": se cierra también la sesión del portal."""
     return al_login()
 
 

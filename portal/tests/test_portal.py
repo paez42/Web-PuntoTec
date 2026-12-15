@@ -44,6 +44,15 @@ def entorno(monkeypatch):
     async def es_admin(at):
         return False
 
+    async def rest(metodo, tabla, at, params=None, json=None):
+        return [{"nombre": "Laura García"}] if tabla == "portal_cuentas" else []
+
+    nombres = {}
+
+    async def guardar_nombre(at, nombre):
+        nombres[at] = nombre
+        return True
+
     async def refrescar(rt):
         return {"at": AT, "rt": "r2"} if rt == "r-viejo" else None
 
@@ -51,6 +60,8 @@ def entorno(monkeypatch):
     monkeypatch.setattr(supabase, "contratos", contratos)
     monkeypatch.setattr(supabase, "refrescar", refrescar)
     monkeypatch.setattr(supabase, "es_admin", es_admin)
+    monkeypatch.setattr(supabase, "rest", rest)
+    monkeypatch.setattr(supabase, "guardar_nombre", guardar_nombre)
 
 
 def cliente():
@@ -85,6 +96,7 @@ async def test_login_y_ve_solo_sus_sistemas():
         r = await http.get("/mis-sistemas")
         assert "CRM Contadores" in r.text and "Estudio García" in r.text and "CRM Oficina" in r.text
         assert "laura@estudio.test" in r.text
+        assert "Hola, Laura!" in r.text and "Cómo te llamás" not in r.text
 
 
 async def test_entrar_da_un_pase_firmado_de_un_solo_uso():
@@ -142,5 +154,25 @@ async def test_salir_borra_la_sesion():
     async with cliente() as http:
         await http.post("/login", data={"email": "laura@estudio.test", "password": "bien"})
         r = await http.post("/salir")
+        assert r.headers["location"] == "/"
+        assert (await http.get("/mis-sistemas")).headers["location"] == "/"
+
+
+async def test_sin_nombre_pregunta_como_se_llama(monkeypatch):
+    async def rest(metodo, tabla, at, params=None, json=None):
+        return []
+    monkeypatch.setattr(supabase, "rest", rest)
+    async with cliente() as http:
+        await http.post("/login", data={"email": "laura@estudio.test", "password": "bien"})
+        r = await http.get("/mis-sistemas")
+        assert "Cómo te llamás" in r.text and "Hola!" in r.text and "Hola, laura" not in r.text
+        r = await http.post("/mi-nombre", data={"nombre": "  Laura  "})
+        assert r.headers["location"] == "/mis-sistemas"
+
+
+async def test_salir_desde_un_sistema_cierra_el_portal():
+    async with cliente() as http:
+        await http.post("/login", data={"email": "laura@estudio.test", "password": "bien"})
+        r = await http.get("/salir")
         assert r.headers["location"] == "/"
         assert (await http.get("/mis-sistemas")).headers["location"] == "/"
