@@ -9,7 +9,14 @@
       <a class="mini" href="/elegir-clave">Cambiar contraseña</a>
       <button class="salir" type="submit">Salir</button></form>
   </div>
-  <h1>Hola{% if nombre %}, {{ nombre }}{% endif %}</h1>
+  <h1>Hola{% if nombre %}, {{ nombre }}{% endif %}!</h1>
+  {% if pedir_nombre %}
+  <form class="aviso" method="post" action="/mi-nombre" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px">
+    <label for="nombre" style="margin:0;color:inherit">¿Cómo te llamás?</label>
+    <input id="nombre" name="nombre" required maxlength="60" placeholder="Tu nombre" style="flex:1 1 200px;min-height:44px">
+    <button class="btn" type="submit" style="width:auto;margin:0;padding:0 20px">Guardar</button>
+  </form>
+  {% endif %}
   <p>Estos son los sistemas que tenés contratados. Tocá uno y entrás directo, sin otro login.</p>
   {% if aviso %}<div class="aviso" role="status">{{ aviso }}</div>{% endif %}
   {% if contratos %}

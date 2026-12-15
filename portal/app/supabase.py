@@ -144,10 +144,13 @@ async def _auth(ruta: str, json: dict, params: dict | None = None, access_token:
     return r.status_code < 300
 
 
-async def mandar_link(email: str) -> bool:
+async def mandar_link(email: str, nombre: str = "") -> bool:
     """Manda por mail un link para entrar (y crea la cuenta si no existe).
     Al tocarlo, la persona llega al portal y elige su contraseña."""
-    return await _auth("otp", {"email": email, "create_user": True},
+    cuerpo = {"email": email, "create_user": True}
+    if nombre:
+        cuerpo["data"] = {"full_name": nombre}          # así ya lo saluda por su nombre
+    return await _auth("otp", cuerpo,
                        params={"redirect_to": f"{config.url_publica()}/auth/callback"})
 
 
@@ -159,3 +162,7 @@ async def recuperar(email: str) -> bool:
 
 async def cambiar_clave(access_token: str, password: str) -> bool:
     return await _auth("user", {"password": password}, access_token=access_token, metodo="PUT")
+
+
+async def guardar_nombre(access_token: str, nombre: str) -> bool:
+    return await _auth("user", {"data": {"full_name": nombre}}, access_token=access_token, metodo="PUT")
