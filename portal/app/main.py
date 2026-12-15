@@ -291,5 +291,11 @@ async def salir():
     return al_login()
 
 
+@app.get("/salir")
+async def salir_desde_sistema():
+    """Cada CRM manda acá al tocar "Salir": se cierra también la sesión del portal."""
+    return al_login()
+
+
 from app import admin  # noqa: E402  (registra las pantallas del panel de administrador)
 app.include_router(admin.router)

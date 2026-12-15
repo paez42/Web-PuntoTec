@@ -168,3 +168,11 @@ async def test_sin_nombre_pregunta_como_se_llama(monkeypatch):
         assert "Cómo te llamás" in r.text and "Hola!" in r.text and "Hola, laura" not in r.text
         r = await http.post("/mi-nombre", data={"nombre": "  Laura  "})
         assert r.headers["location"] == "/mis-sistemas"
+
+
+async def test_salir_desde_un_sistema_cierra_el_portal():
+    async with cliente() as http:
+        await http.post("/login", data={"email": "laura@estudio.test", "password": "bien"})
+        r = await http.get("/salir")
+        assert r.headers["location"] == "/"
+        assert (await http.get("/mis-sistemas")).headers["location"] == "/"
