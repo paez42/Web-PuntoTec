@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Mis sistemas · Punto Tec{% endblock %}
+{% block cuerpo %}
+<main class="panel">
+  <div class="cab">
+    <span class="logo"><img src="/static/icono.svg" alt=""><span>Punto<span class="grad">Tec</span></span></span>
+    <form class="usuario" method="post" action="/salir"><span>{{ email }}</span><button class="salir" type="submit">Salir</button></form>
+  </div>
+  <h1>Hola{% if nombre %}, {{ nombre }}{% endif %}</h1>
+  <p>Estos son los sistemas que tenés contratados. Tocá uno y entrás directo, sin otro login.</p>
+  {% if aviso %}<div class="aviso" role="status">{{ aviso }}</div>{% endif %}
+  {% if contratos %}
+  <div class="grilla">
+    {% for c in contratos %}
+    <form method="post" action="/entrar/{{ c.id }}">
+      <button class="sis" type="submit">
+        <h3>{{ c.portal_sistemas.nombre }}</h3>
+        {% if c.portal_sistemas.descripcion %}<span>{{ c.portal_sistemas.descripcion }}</span>{% endif %}
+        {% if c.empresa %}<span class="det">{{ c.empresa }}</span>{% endif %}
+        <span class="ir">Entrar →</span>
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="vacio">Todavía no tenés sistemas activos en tu cuenta. Escribinos por
+    <a href="https://wa.me/5493537325637" target="_blank" rel="noopener">WhatsApp al 353 732-5637</a> y lo resolvemos.</div>
+  {% endif %}
+</main>
+{% endblock %}
