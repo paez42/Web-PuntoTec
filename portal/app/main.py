@@ -10,6 +10,7 @@ Pantallas:
 import base64
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -36,10 +37,13 @@ AVISOS = {
 @app.middleware("http")
 async def cabeceras_seguras(request: Request, call_next):
     # Los formularios solo se aceptan si vienen de este mismo portal (contra CSRF).
+    # Se compara solo el dominio (Render puede pasar el pedido por http adentro de su red).
     origen = request.headers.get("origin")
-    if request.method == "POST" and origen and origen.rstrip("/") != config.url_publica() \
-            and origen.rstrip("/") != str(request.base_url).rstrip("/"):
-        return HTMLResponse("Pedido rechazado.", status_code=403)
+    if request.method == "POST" and origen and origen != "null":
+        dominio = urlsplit(origen).netloc.lower()
+        propios = {request.headers.get("host", "").lower(), urlsplit(config.url_publica()).netloc.lower()}
+        if dominio not in propios:
+            return HTMLResponse("Pedido rechazado.", status_code=403)
     resp = await call_next(request)
     resp.headers["X-Frame-Options"] = "DENY"
     resp.headers["X-Content-Type-Options"] = "nosniff"

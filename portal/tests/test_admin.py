@@ -176,3 +176,11 @@ async def test_registro_visible_para_admin(base):
         await http.post("/admin/cuentas", data={"email": "n@n.test", "nombre": "N", "sis_contable": "1"})
         r = await http.get("/admin?tab=registro")
         assert "Le dio contable a n@n.test" in r.text
+
+
+async def test_formulario_propio_detras_del_proxy_de_render(base):
+    async with como("maxi@pt.test") as http:
+        # Render entrega el pedido por http, pero el navegador manda origin https del mismo dominio.
+        r = await http.post("/admin/cuentas", data={"email": "p@p.test", "nombre": "P"},
+                            headers={"origin": "https://test"})
+        assert r.status_code == 303
