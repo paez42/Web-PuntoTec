@@ -38,8 +38,11 @@ def entorno(monkeypatch):
     async def entrar(email, password):
         return {"at": AT, "rt": "r1"} if password == "bien" else None
 
-    async def contratos(at):
-        return list(CONTRATOS) if at == AT else None
+    async def contratos(at, email=""):
+        return [dict(c) for c in CONTRATOS] if at == AT else None
+
+    async def es_admin(at):
+        return False
 
     async def refrescar(rt):
         return {"at": AT, "rt": "r2"} if rt == "r-viejo" else None
@@ -47,6 +50,7 @@ def entorno(monkeypatch):
     monkeypatch.setattr(supabase, "entrar", entrar)
     monkeypatch.setattr(supabase, "contratos", contratos)
     monkeypatch.setattr(supabase, "refrescar", refrescar)
+    monkeypatch.setattr(supabase, "es_admin", es_admin)
 
 
 def cliente():

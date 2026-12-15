@@ -4,7 +4,10 @@
 <main class="panel">
   <div class="cab">
     <span class="logo"><img src="/static/icono.svg" alt=""><span>Punto<span class="grad">Tec</span></span></span>
-    <form class="usuario" method="post" action="/salir"><span>{{ email }}</span><button class="salir" type="submit">Salir</button></form>
+    <form class="usuario" method="post" action="/salir"><span>{{ email }}</span>
+      {% if es_admin %}<a class="mini" href="/admin" style="border-color:var(--lima);color:var(--lima)">Administrar</a>{% endif %}
+      <a class="mini" href="/elegir-clave">Cambiar contraseña</a>
+      <button class="salir" type="submit">Salir</button></form>
   </div>
   <h1>Hola{% if nombre %}, {{ nombre }}{% endif %}</h1>
   <p>Estos son los sistemas que tenés contratados. Tocá uno y entrás directo, sin otro login.</p>
