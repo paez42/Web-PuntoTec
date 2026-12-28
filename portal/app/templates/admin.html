@@ -4,8 +4,54 @@
   {% for s in sistemas %}
   <label class="sel"><input type="checkbox" name="sis_{{ s.codigo }}" value="1" {% if s.codigo in tiene %}checked{% endif %}>
     <b>{{ s.nombre }}{% if not s.activo %} (dado de baja){% endif %}</b>
-    <input type="text" name="emp_{{ s.codigo }}" placeholder="Estudio o empresa" value="{{ tiene.get(s.codigo, '') }}" aria-label="Estudio o empresa en {{ s.nombre }}"></label>
+    {% if s.codigo == 'comercio' and s.activo %}</label>{{ comercio_form() }}{% else %}<input type="text" name="emp_{{ s.codigo }}" placeholder="Estudio o empresa" value="{{ tiene.get(s.codigo, '') }}" aria-label="Estudio o empresa en {{ s.nombre }}"></label>{% endif %}
   {% endfor %}
+{% endmacro %}
+{% macro comercio_form() %}
+  <fieldset class="com" id="com" {% if not comercio or comercio.error %}data-roto{% endif %}>
+  {% if not comercio or comercio.error %}
+    <p class="ayuda" style="margin:0">{{ (comercio or {}).error or 'No se pudo consultar el CRM Comercio.' }} Los demás datos se pueden guardar igual.</p>
+  {% else %}
+    {% set mios = comercio.comercios | selectattr('rol') | list %}
+    {% if mios %}<p class="ayuda" style="margin:0 0 4px">Hoy entra a: {% for c in mios %}<b>{{ c.nombre }}</b> ({{ (dict(roles)[c.rol] if c.rol in dict(roles) else c.rol) | lower }}){{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+    <div class="fila2">
+      <div><label for="com-cual">{{ 'Cambiar o sumar un comercio' if mios else 'Comercio' }}</label>
+        <select id="com-cual" name="com_cual"><option value="">{{ 'Dejar como está' if mios else 'Elegí…' }}</option><option value="nuevo">+ Crear un comercio nuevo</option>
+        {% for c in comercio.comercios %}<option value="{{ c.id }}">{{ c.nombre }}{% if not c.activa %} (desactivado){% endif %}</option>{% endfor %}</select></div>
+      <div data-si="existe"><label for="com-rol">Qué es ahí</label>
+        <select id="com-rol" name="com_rol">{% for k, t in roles %}<option value="{{ k }}">{{ t }}</option>{% endfor %}</select></div>
+      <div data-si="nuevo"><label for="com-nom">Nombre del comercio</label><input id="com-nom" name="com_nombre" maxlength="80" autocomplete="off"></div>
+    </div>
+    <div data-si="nuevo">
+      <label>Colores</label>
+      <div class="pal">{% for n, a, b in comercio.paletas %}<button type="button" data-c1="{{ a }}" data-c2="{{ b }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><i style="background:{{ b }}"></i><i style="background:{{ a }}"></i>{{ n }}</button>{% endfor %}</div>
+      <div class="pal"><label>Botones <input type="color" name="com_c1" value="{{ comercio.paletas[0][1] }}"></label><label>Menú <input type="color" name="com_c2" value="{{ comercio.paletas[0][2] }}"></label></div>
+      <p class="ayuda" style="margin:6px 0 0">Esta persona queda como dueña. El logo se carga la primera vez que entra.</p>
+    </div>
+  {% endif %}
+  </fieldset>
+  <script>
+  (function () {
+    var com = document.getElementById('com'), f = com.closest('form'), tilde = f.sis_comercio, cual = f.com_cual;
+    function ver() {
+      com.hidden = !tilde.checked;
+      if (!cual) return;
+      var modo = cual.value === 'nuevo' ? 'nuevo' : cual.value ? 'existe' : '';
+      com.querySelectorAll('[data-si]').forEach(function (d) { d.hidden = d.dataset.si !== modo; });
+      f.com_nombre.required = tilde.checked && modo === 'nuevo';
+      {% if nueva %}cual.required = tilde.checked;{% endif %}
+    }
+    function marcar() { com.querySelectorAll('.pal button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.c1 === f.com_c1.value && b.dataset.c2 === f.com_c2.value ? 'true' : 'false'); }); }
+    tilde.addEventListener('change', ver); if (cual) cual.addEventListener('change', ver);
+    com.addEventListener('input', function (e) { if (e.target.type === 'color') marcar(); });
+    com.addEventListener('click', function (e) {
+      var b = e.target.closest('.pal button'); if (!b) return;
+      f.com_c1.value = b.dataset.c1; f.com_c2.value = b.dataset.c2; marcar();
+    });
+    ver();
+  })();
+  </script>
 {% endmacro %}
 {% block cuerpo %}
 <main class="panel adm">

@@ -12,7 +12,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from app import supabase
+from app import comercios, supabase
 from app.main import al_login, con_sesion, datos_token, plantillas, poner_cookie
 
 router = APIRouter(prefix="/admin")
@@ -49,8 +49,8 @@ def _hora_argentina(iso: str) -> str:
         return iso
 
 
-def _ir(mensaje: str = "", error: str = "", editar: str = "") -> RedirectResponse:
-    q = []
+def _ir(mensaje: str = "", error: str = "", editar: str = "", nueva: bool = False) -> RedirectResponse:
+    q = ["nueva=1"] if nueva else []
     if mensaje:
         q.append(f"ok={quote(mensaje)}")
     if error:
@@ -91,6 +91,8 @@ async def panel(request: Request, tab: str = "cuentas", editar: str = "", nueva:
                                                     params={"order": "id.desc", "limit": "300"}) or []
             for r in datos["registro"]:
                 r["hora"] = _hora_argentina(r.get("cuando", ""))
+        elif nueva or editar:
+            datos["comercio"] = await _comercios(at, datos["sistemas"], editar)
         return datos
     datos, at, nuevos = await con_sesion(request, ver)
     if datos is None:
@@ -103,23 +105,56 @@ async def panel(request: Request, tab: str = "cuentas", editar: str = "", nueva:
     resp = plantillas.TemplateResponse(request, "admin.html", {
         "tab": tab, "cuentas": cuentas, "total": len(datos["cuentas"]), "sistemas": datos["sistemas"],
         "registro": datos.get("registro", []), "q": q, "ok": ok, "error": error, "yo": yo,
-        "nueva": bool(nueva), "editando": next((c for c in datos["cuentas"] if c["email"] == editar), None),
+        "nueva": bool(nueva), "comercio": datos.get("comercio"), "roles": comercios.ROLES, "editando": next((c for c in datos["cuentas"] if c["email"] == editar), None),
     })
     if nuevos:
         poner_cookie(resp, nuevos)
     return resp
 
 
-async def _guardar_sistemas(at: str, email: str, form) -> None:
+async def _comercios(at: str, sistemas: list[dict], email: str) -> dict | None:
+    """Los comercios del CRM Comercio para elegir, y en cuáles está esa persona. None = ese sistema no está en la lista."""
+    sistema = next((s for s in sistemas if s["codigo"] == comercios.SISTEMA and s["activo"]), None)
+    if not sistema:
+        return None
+    try:
+        return await comercios.pedir(sistema["url"], datos_token(at)[1], "comercios", email=email)
+    except comercios.ErrorComercio as e:
+        return {"error": str(e)}
+
+
+async def _guardar_comercio(at: str, email: str, form, obligatorio: bool = False) -> tuple[str, str]:
+    """Crea o asigna el comercio elegido. Devuelve (nombre para el contrato, qué se hizo); vacíos si no se eligió nada."""
+    if form.get(f"sis_{comercios.SISTEMA}") != "1":
+        return "", ""
+    elegido = comercios.lo_elegido(form)
+    if not elegido:
+        if obligatorio:
+            raise comercios.ErrorComercio("Elegí a qué comercio entra, o creá uno nuevo.")
+        return "", ""
+    s = await supabase.rest("GET", "portal_sistemas", at, params={"codigo": f"eq.{comercios.SISTEMA}"}) or []
+    if not s:
+        raise comercios.ErrorComercio("El CRM Comercio no está en la lista de sistemas.")
+    _, yo = datos_token(at)
+    r = await comercios.pedir(s[0]["url"], yo, "guardar", email=email, **elegido)
+    nombre = r["comercio"]["nombre"]
+    que = f"Creó el comercio {nombre}, con {email} de dueño" if "nuevo" in elegido else f"Puso a {email} como {r['rol']} de {nombre}"
+    await supabase.rest("POST", "portal_registro", at, json={"quien": yo, "accion": que})
+    return " · ".join(c["nombre"] for c in r["comercios"] if c["rol"])[:120], que
+
+
+async def _guardar_sistemas(at: str, email: str, form, comercio: str = "") -> None:
     """Deja a la cuenta exactamente con los sistemas tildados (sin borrar: activa/desactiva)."""
     actuales = await supabase.rest("GET", "portal_contratos", at,
                                    params={"email": f"eq.{email}", "select": "sistema,empresa,activo"}) or []
-    tiene = {c["sistema"] for c in actuales}
+    tiene = {c["sistema"]: c["empresa"] for c in actuales}
     activos = {c["sistema"] for c in actuales if c["activo"]}
     sistemas = await supabase.rest("GET", "portal_sistemas", at, params={"select": "codigo"}) or []
     for s in (x["codigo"] for x in sistemas):
         marcado = form.get(f"sis_{s}") == "1"
         empresa = (form.get(f"emp_{s}") or "").strip()[:120]
+        if s == comercios.SISTEMA:                         # el nombre sale del CRM, no se escribe a mano
+            empresa = comercio or tiene.get(s, "")
         filtro = {"email": f"eq.{email}", "sistema": f"eq.{s}"}
         if marcado and s in tiene:
             await supabase.rest("PATCH", "portal_contratos", at, params=filtro, json={"activo": True, "empresa": empresa})
@@ -143,14 +178,18 @@ async def crear_cuenta(request: Request):
     email = (form.get("email") or "").strip().lower()
     nombre = (form.get("nombre") or "").strip()[:120]
     if not EMAIL.match(email):
-        return _ir(error="Ese email no parece válido.")
+        return _ir(error="Ese email no parece válido.", nueva=True)
 
     async def hacer(at):
         existe = await supabase.rest("GET", "portal_cuentas", at, params={"email": f"eq.{email}"})
         if existe:
             return _ir(error="Esa cuenta ya existe: buscala en la lista y tocá Editar.")
+        try:                                               # primero el comercio: si algo está mal, no se crea nada
+            comercio, _ = await _guardar_comercio(at, email, form, obligatorio=True)
+        except comercios.ErrorComercio as e:
+            return _ir(error=str(e), nueva=True)
         await supabase.rest("POST", "portal_cuentas", at, json={"email": email, "nombre": nombre})
-        await _guardar_sistemas(at, email, form)
+        await _guardar_sistemas(at, email, form, comercio)
         if form.get("admin") == "1":
             await _poner_admin(at, email, True)
         _, yo = datos_token(at)
@@ -171,11 +210,15 @@ async def guardar_cuenta(request: Request, email: str):
     async def hacer(at):
         _, yo = datos_token(at)
         nombre = (form.get("nombre") or "").strip()[:120]
+        try:
+            comercio, que = await _guardar_comercio(at, email, form)
+        except comercios.ErrorComercio as e:
+            return _ir(error=str(e), editar=email)
         await supabase.rest("PATCH", "portal_cuentas", at, params={"email": f"eq.{email}"}, json={"nombre": nombre})
-        await _guardar_sistemas(at, email, form)
+        await _guardar_sistemas(at, email, form, comercio)
         if email != yo:                                    # nadie se saca a sí mismo de admin
             await _poner_admin(at, email, form.get("admin") == "1")
-        return _ir("Cambios guardados.")
+        return _ir(f"Cambios guardados. {que}." if que else "Cambios guardados.")
     return await _accion(request, hacer)
 
 
