@@ -38,6 +38,11 @@ botón **Administrar**, donde puede:
 Los permisos los controla la base (migración `0014` del CRM contable), no el portal: un cliente
 común no puede leer ni cambiar nada de esto aunque escriba la dirección a mano.
 
+**CRM Comercio:** al tildarlo se elige un comercio que ya existe (y si la persona es dueña, administradora o empleada) o
+se crea uno nuevo con nombre y colores. El portal se lo pide al CRM con un pedido firmado con `SSO_COMERCIO`
+(`app/comercios.py`). El administrador tiene que ser superadministrador en el CRM Comercio, con el mismo email.
+Quitar el tilde corta la entrada desde el portal; una sesión ya abierta en el CRM puede durar hasta 24 horas.
+
 **Primer administrador:** Supabase → Table Editor → `portal_admins` → Insert row → tu email
 (en minúsculas). Desde ahí, los demás admins se crean desde el panel.
 
